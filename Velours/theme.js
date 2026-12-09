@@ -992,6 +992,7 @@
       clearTimeout(essaisCanvas);
       sourceCanvas = null;
       cancelAnimationFrame(imageMots);
+      imageMots = 0; // sinon lancerMots() croit la boucle active à la réouverture : plus de balayage
       if (document.fullscreenElement === vue) document.exitFullscreen?.().catch(() => {});
       removeEventListener('resize', auRedimensionnement);
       vue.removeEventListener('pointermove', bouger);
