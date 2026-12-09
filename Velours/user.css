@@ -1,0 +1,804 @@
+/* Velours — thème Spicetify sobre, accent tiré de la pochette.
+   Perf : aucun backdrop-filter, aucune animation infinie, sélecteurs stables
+   (Root__*, main-*, data-testid), pas de classes hachées de Spotify. */
+
+/* ---------- Accent ---------- */
+:root {
+  /* --vt-src : couleur brute de la pochette, posée par theme.js à chaque titre. */
+  --vt-src: #9d9de0;
+  /* Calage perceptif : toujours clair et peu saturé, donc lisible sur fond sombre
+     et avec du texte sombre dessus, quelle que soit la pochette. */
+  --vt-accent: oklch(from var(--vt-src) clamp(0.74, l, 0.84) clamp(0, c, 0.13) h);
+  --vt-teinte: color-mix(in oklch, var(--vt-accent) 14%, transparent);
+  --vt-trait: rgb(255 255 255 / 0.055);
+  --vt-rayon: 10px;
+
+  --spice-button: var(--vt-accent);
+  --spice-button-active: var(--vt-accent);
+}
+
+/* Spotify code en dur ses verts de survol/appui : on les dérive de l'accent. */
+.encore-dark-theme .encore-bright-accent-set,
+.encore-dark-theme .encore-positive-set {
+  --background-highlight: color-mix(in oklch, var(--vt-accent), white 14%);
+  --background-press: color-mix(in oklch, var(--vt-accent), black 14%);
+  --background-elevated-base: color-mix(in oklch, var(--vt-accent), white 14%);
+  --background-elevated-highlight: color-mix(in oklch, var(--vt-accent), white 14%);
+  --background-elevated-press: color-mix(in oklch, var(--vt-accent), black 14%);
+  --decorative-subdued: color-mix(in oklch, var(--vt-accent), black 14%);
+}
+
+::selection { background: color-mix(in oklch, var(--vt-accent) 35%, transparent); }
+
+/* ---------- Structure ---------- */
+.Root__top-container { background: var(--spice-sidebar); }
+
+.Root__main-view,
+.Root__nav-bar,
+.Root__right-sidebar aside {
+  border-radius: var(--vt-rayon);
+  /* Liseré peint au-dessus du contenu, sans couche ni repaint au défilement. */
+  outline: 1px solid var(--vt-trait);
+  outline-offset: -1px;
+}
+
+/* Barre de défilement plus discrète. */
+.os-scrollbar-handle { background: rgb(255 255 255 / 0.16) !important; }
+.os-scrollbar-handle:hover { background: rgb(255 255 255 / 0.28) !important; }
+
+/* ---------- Barre de lecture ---------- */
+.Root__now-playing-bar {
+  /* Le reflet de la pochette, à peine perceptible, part de la miniature. */
+  background: linear-gradient(90deg, color-mix(in oklch, var(--vt-accent) 7%, transparent), transparent 34%), var(--spice-player);
+}
+
+.main-nowPlayingWidget-coverArt .cover-art,
+.main-nowPlayingWidget-coverArt .cover-art-image {
+  border-radius: 6px;
+}
+.main-nowPlayingWidget-coverArt .cover-art {
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
+}
+
+.playback-bar,
+[data-testid="volume-bar"] {
+  --progress-bar-bg-color: rgb(255 255 255 / 0.14);
+}
+
+/* ---------- Listes ---------- */
+.main-trackList-trackListRow {
+  border-radius: 6px;
+  transition: background-color 0.12s;
+}
+.main-trackList-trackListRow:hover { background-color: rgb(255 255 255 / 0.055); }
+.main-trackList-trackListRow[aria-selected="true"],
+.main-trackList-selected { background-color: var(--vt-teinte) !important; }
+
+.main-yourLibraryX-listItem [role="group"] { border-radius: 8px; }
+
+/* ---------- Menus et bulles ---------- */
+.main-contextMenu-menu {
+  background: var(--spice-main-elevated);
+  border-radius: 8px;
+  outline: 1px solid var(--vt-trait);
+  outline-offset: -1px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- Jam / session partagée ---------- */
+/* Pastille d'avatars posée par theme.js à côté du titre en cours. */
+.vt-jam {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-inline: 12px 4px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  background: var(--vt-teinte);
+  color: var(--vt-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+html[data-vt-jam] .vt-jam { display: inline-flex; }
+
+.vt-jam-avatars { display: flex; }
+.vt-jam-avatars > * {
+  width: 18px;
+  height: 18px;
+  margin-inline-start: -5px;
+  border-radius: 50%;
+  outline: 2px solid var(--spice-player);
+  background: var(--spice-highlight-elevated);
+  color: var(--spice-text);
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  font-size: 0.625rem;
+}
+.vt-jam-avatars > :first-child { margin-inline-start: 0; }
+
+/* En Jam : la pochette en cours porte un fin anneau d'accent. */
+html[data-vt-jam] .main-nowPlayingWidget-coverArt .cover-art {
+  outline: 1.5px solid var(--vt-accent);
+  outline-offset: 2px;
+}
+
+/* Bandeau « Jam / lecture sur un autre appareil » : teinté au lieu du vert plein. */
+.main-connectBar-connectBar.main-connectBar-connected {
+  background: color-mix(in oklch, var(--vt-accent) 20%, var(--spice-player));
+  color: var(--vt-accent);
+}
+.main-connectBar-connectBar.main-connectBar-connected svg { fill: currentColor; }
+
+[data-testid="device-picker-row-sidepanel"] { border-radius: 8px; }
+[data-testid="sub-jam-icon"],
+[data-testid="sub-nearby-jam-icon"] { color: var(--vt-accent); fill: var(--vt-accent); }
+
+/* Panneau « En cours » : l'aperçu des paroles perd son aplat rouge criard au profit
+   d'une carte sombre teintée par la pochette, comme le reste du thème. */
+[data-testid="lyrics-npv-section"] {
+  background: color-mix(in oklch, var(--vt-sombre, #1b1b1f) 38%, var(--spice-main-elevated)) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  transition: background-color 0.8s ease;
+}
+[data-testid="lyrics-npv-section"] h2 { color: var(--spice-subtext) !important; }
+[data-testid="lyrics-npv-section"] > :not(.main-nowPlayingView-sectionHeader) div {
+  color: rgb(255 255 255 / 0.92) !important;
+  letter-spacing: -0.005em;
+}
+
+/* ---------- Vue plein écran (paroles) ---------- */
+/* Vue ouverte : l'interface de Spotify dessous n'est plus rendue (style, mise en page,
+   peinture), ce qui libère le fil principal pour nos animations. */
+.vtp-ouverte .Root__top-container { content-visibility: hidden; }
+/* Règle d'or : seuls transform et opacity s'animent en continu (GPU) ; les flous
+   sont posés une fois par ligne de paroles, jamais animés par image. */
+.vtp {
+  --ressort: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Polices de Spotify (présentes chez tout le monde) : la variable permet des graisses fines. */
+  --vtp-police: SpotifyMixUITitleVariable, SpotifyMixUITitle, var(--encore-title-font-stack, sans-serif);
+  --vtp-texte: SpotifyMixUI, var(--encore-body-font-stack, sans-serif);
+  /* Zone des contrôles natifs de la fenêtre (menu « ••• » à gauche, boutons à droite). */
+  --vtp-marge-g: 76px;
+  --vtp-marge-d: 150px;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  grid-template-columns: auto minmax(0, 44rem);
+  justify-content: center;
+  column-gap: clamp(56px, 7vw, 140px);
+  padding-inline: clamp(48px, 6vw, 120px);
+  background: color-mix(in oklch, var(--vt-sombre, #1a1a1f) 55%, #000);
+  color: #fff;
+  font-family: var(--vtp-texte);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background-color 1.2s ease;
+}
+.vtp:fullscreen { --vtp-marge-g: 0px; --vtp-marge-d: 0px; }
+.vtp[hidden] { display: none; }
+
+/* --- Fond vivant --- */
+.vtp-fond { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.vtp-groupe { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
+.vtp-groupe.vtp-visible { opacity: 1; }
+.vtp-tache {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border-radius: 50%;
+  background: 0 0 / 200% 200% no-repeat;
+  /* Flou appliqué à 40 px puis agrandi : très doux, quasi gratuit. */
+  filter: blur(4px) saturate(1.8) brightness(0.72);
+  will-change: transform;
+  animation: 70s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.vtp-groupe.vtp-visible .vtp-tache { animation-play-state: running; }
+.vtp-en-pause .vtp-groupe .vtp-tache { animation-play-state: paused; }
+/* Chaque tache prend un quart de la pochette et suit sa propre trajectoire. */
+.vtp-tache-0 { background-position: 0 0;       animation-name: vtp-t0; animation-duration: 62s; }
+.vtp-tache-1 { background-position: 100% 0;    animation-name: vtp-t1; animation-duration: 78s; }
+.vtp-tache-2 { background-position: 0 100%;    animation-name: vtp-t2; animation-duration: 70s; }
+.vtp-tache-3 { background-position: 100% 100%; animation-name: vtp-t3; animation-duration: 86s; opacity: 0.85; }
+@keyframes vtp-t0 {
+  from { transform: translate(-28vw, -22vh) scale(var(--vtp-echelle)) rotate(0deg); }
+  to   { transform: translate(6vw, 4vh) scale(calc(var(--vtp-echelle) * 1.15)) rotate(160deg); }
+}
+@keyframes vtp-t1 {
+  from { transform: translate(30vw, -18vh) scale(calc(var(--vtp-echelle) * 0.9)) rotate(40deg); }
+  to   { transform: translate(-4vw, 14vh) scale(calc(var(--vtp-echelle) * 1.1)) rotate(-120deg); }
+}
+@keyframes vtp-t2 {
+  from { transform: translate(-20vw, 26vh) scale(calc(var(--vtp-echelle) * 1.05)) rotate(-30deg); }
+  to   { transform: translate(18vw, -6vh) scale(calc(var(--vtp-echelle) * 0.85)) rotate(140deg); }
+}
+@keyframes vtp-t3 {
+  from { transform: translate(24vw, 24vh) scale(calc(var(--vtp-echelle) * 0.8)) rotate(90deg); }
+  to   { transform: translate(-22vw, -10vh) scale(var(--vtp-echelle)) rotate(-60deg); }
+}
+/* Grain fin + assombrissement : texture « papier » et plus de bandes de couleur. */
+/* Assombrissement du fond dépoli (sous la scène). Plus de bruit SVG : redessiné à chaque
+   image de la vidéo de fond, il coûtait des images au défilement. */
+.vtp-grain {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(130% 100% at 28% 50%, transparent 25%, rgb(0 0 0 / 0.55)),
+    rgb(0 0 0 / 0.34);
+}
+/* Canvas, côté fond : une copie de 40 px, floutée puis agrandie (même astuce que les
+   taches) : la vidéo diffuse ses couleurs en mouvement sans qu'on en voie les pixels. */
+.vtp-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 71px;
+  margin: -35.5px -20px;
+  object-fit: cover;
+  opacity: 0;
+  /* Verre dépoli : 40 px floutés puis agrandis au-delà de l'écran (bords jamais visibles). */
+  filter: blur(4px) saturate(1.6) brightness(0.6);
+  transform: scale(calc(var(--vtp-echelle, 30) * 1.7));
+  transition: opacity 1.4s ease;
+}
+.vtp-avec-canvas .vtp-canvas { opacity: 1; }
+.vtp-avec-canvas .vtp-groupe { opacity: 0 !important; }
+.vtp-avec-canvas .vtp-groupe .vtp-tache { animation-play-state: paused; }
+
+/* En fenêtre, les contrôles natifs de Spotify restent par-dessus : un voile sombre
+   en haut les fond dans la vue au lieu de deux blocs posés sur la couleur. */
+.vtp:not(:fullscreen) .vtp-fond::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 120px;
+  background: linear-gradient(rgb(0 0 0 / 0.42), transparent);
+}
+
+/* --- Bandeau du haut : déplace la fenêtre comme la barre de titre de Spotify --- */
+.vtp-haut {
+  position: absolute;
+  inset: 0 var(--vtp-marge-d) auto var(--vtp-marge-g);
+  height: 64px;
+  padding: 14px 16px;
+  z-index: 2;
+  -webkit-app-region: drag;
+}
+.vtp-boutons-haut {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.12);
+  -webkit-app-region: no-drag;
+  transition: opacity 0.5s;
+}
+.vtp-boutons-haut .vtp-bouton { width: 32px; height: 32px; }
+.vtp-boutons-haut .vtp-bouton svg { width: 16px; height: 16px; }
+
+.vtp-bouton {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgb(255 255 255 / 0.78);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s, transform 0.3s var(--ressort), opacity 0.5s;
+}
+.vtp-bouton:hover { color: #fff; background: rgb(255 255 255 / 0.1); transform: scale(1.06); }
+.vtp-commandes .vtp-bouton:not(.vtp-petit):hover { background: transparent; transform: scale(1.1); }
+.vtp-bouton svg { transition: transform 0.35s var(--ressort); }
+.vtp-pop svg { animation: vtp-pop 0.45s var(--ressort); }
+@keyframes vtp-pop { from { transform: scale(0.55); opacity: 0.4; } }
+.vtp-coeur.vtp-actif.vtp-pop svg { animation: vtp-coeur 0.6s var(--ressort); }
+@keyframes vtp-coeur { 0% { transform: scale(0.6); } 45% { transform: scale(1.3); } }
+.vtp-bouton:active { transform: scale(0.86); }
+.vtp-bouton:disabled { opacity: 0.3; pointer-events: none; background: transparent !important; }
+.vtp-bouton:focus-visible { outline: 2px solid rgb(255 255 255 / 0.8); outline-offset: 2px; }
+.vtp-bouton svg { width: 20px; height: 20px; fill: currentColor; }
+.vtp-bouton.vtp-actif { color: #fff; }
+/* Mode actif : point discret sous l'icône, comme sur les lecteurs d'Apple. */
+.vtp-petit { position: relative; }
+.vtp-petit.vtp-actif::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: vtp-pop 0.4s var(--ressort);
+}
+.vtp-bascule.vtp-actif { background: rgb(255 255 255 / 0.14); color: #fff; }
+.vtp-bascule.vtp-actif::after { display: none; }
+
+/* --- Colonne gauche --- */
+.vtp-gauche {
+  align-self: center;
+  justify-self: center;
+  width: min(30rem, 48vh, 36vw);
+  /* Recentrage à souris immobile : glissement GPU de la moitié des contrôles, aucun relayout. */
+  transition: translate 0.9s var(--ressort);
+  display: flex;
+  flex-direction: column;
+}
+.vtp-cadre { position: relative; aspect-ratio: 1; perspective: 1200px; }
+.vtp-carte {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+  opacity: 0;
+  /* Pas de boîte : le bas de la vidéo (souvent noir dans les Canvas) se fond dans le fond. */
+  -webkit-mask-image: linear-gradient(#000 62%, rgb(0 0 0 / 0.55) 80%, transparent);
+  mask-image: linear-gradient(#000 62%, rgb(0 0 0 / 0.55) 80%, transparent);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--echelle-lecture, 1));
+  transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s var(--ressort);
+  pointer-events: none;
+}
+.vtp-en-pause .vtp-carte { --echelle-lecture: 0.92; }
+.vtp-avec-canvas .vtp-carte { opacity: 1; }
+.vtp-avec-canvas .vtp-pochette { opacity: 0; }
+/* Respiration lente de la carte pendant la lecture (translate seul, composition GPU). */
+.vtp-cadre { animation: vtp-respire 9s ease-in-out infinite alternate; }
+.vtp-en-pause .vtp-cadre, .vtp-calme .vtp-cadre { animation-play-state: paused; }
+@keyframes vtp-respire { from { translate: 0 3px; } to { translate: 0 -5px; } }
+/* Le halo vient de la pochette : avec une vidéo il ferait un ovale gris sans rapport. */
+.vtp-halo { transition: opacity 0.8s ease; }
+.vtp-avec-canvas .vtp-halo { opacity: 0; }
+
+/* Halo : la pochette elle-même, minuscule et floutée, qui déborde en lumière. */
+.vtp-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border-radius: 50%;
+  background: center / cover no-repeat;
+  filter: blur(2.5px) saturate(1.6);
+  opacity: 0.6;
+  transform: translateY(5%) scale(calc(var(--vtp-taille, 500) / 40 * 1.3));
+  will-change: transform;
+}
+.vtp-pochette {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 2px 4px rgb(0 0 0 / 0.2), 0 30px 70px -10px rgb(0 0 0 / 0.55);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--echelle-lecture, 1));
+  transition: transform 0.6s var(--ressort), opacity 0.6s ease;
+  will-change: transform;
+}
+/* Ancienne pochette posée par-dessus, qui s'efface : fondu enchaîné entre deux titres. */
+.vtp-pochette-avant {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: none;
+  animation: vtp-effacer 0.9s ease forwards;
+}
+@keyframes vtp-effacer { to { opacity: 0; scale: 1.03; filter: blur(6px); } }
+.vtp-en-pause .vtp-pochette { --echelle-lecture: 0.92; }
+.vtp-change .vtp-pochette:not(.vtp-pochette-avant) { animation: vtp-arrivee-pochette 0.9s var(--ressort); }
+@keyframes vtp-arrivee-pochette { from { scale: 0.96; } }
+@keyframes vtp-glisser { from { opacity: 0; translate: 0 8px; } }
+
+.vtp-infos { display: flex; align-items: center; gap: 12px; margin-top: 28px; }
+.vtp-textes { flex: 1; min-width: 0; }
+.vtp-titre { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--vtp-police); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.vtp-titre-texte, .vtp-artiste { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vtp-explicite {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.55);
+  color: rgb(0 0 0 / 0.75);
+  font: 700 0.625rem/1 var(--vtp-texte);
+}
+.vtp-explicite[hidden] { display: none; }
+.vtp-artiste { margin-top: 2px; font-size: 1rem; color: rgb(255 255 255 / 0.6); }
+/* Hauteur réservée même vide : l'arrivée du chiffre ne décale rien. */
+.vtp-ecoutes {
+  min-height: 1.35em;
+  margin-top: 3px;
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.42);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.vtp-coeur.vtp-actif { color: #fff; }
+
+.vtp-barre, .vtp-volume { cursor: pointer; touch-action: none; }
+.vtp-barre {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  row-gap: 8px;
+  margin-top: 18px;
+  padding-block: 6px;
+}
+.vtp-piste {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.18);
+  overflow: hidden;
+  transition: transform 0.3s var(--ressort);
+}
+.vtp-barre:hover .vtp-piste, .vtp-barre.vtp-glisse .vtp-piste,
+.vtp-volume:hover .vtp-piste, .vtp-volume.vtp-glisse .vtp-piste { transform: scaleY(2); }
+.vtp-rempli {
+  height: 100%;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.75), #fff);
+  transform-origin: left;
+  transform: scaleX(0);
+  will-change: transform;
+}
+.vtp-temps { font-size: 0.75rem; font-weight: 500; color: rgb(255 255 255 / 0.5); font-variant-numeric: tabular-nums; transition: color 0.2s; }
+.vtp-barre:hover .vtp-temps, .vtp-barre.vtp-glisse .vtp-temps { color: rgb(255 255 255 / 0.85); }
+.vtp-temps-fin { grid-column: 3; text-align: end; }
+/* Sobre, dans la typo des temps : icône + mot, rien de plus (détails au survol). */
+.vtp-qualite {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 9px 0 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14);
+  color: rgb(255 255 255 / 0.82);
+  font: 700 0.6875rem/1 var(--vtp-texte);
+  letter-spacing: 0.02em;
+  cursor: default;
+  transition: background-color 0.25s, color 0.25s;
+  animation: vtp-fondu 0.5s ease both;
+}
+.vtp-qualite:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
+/* Icône fixe et nette ; un seul reflet traverse la pastille à son apparition et au survol. */
+.vtp-qualite { position: relative; overflow: hidden; gap: 0; }
+.vtp-eq { display: inline-block; width: 29px; height: 14px; margin-inline-end: 6px; }
+.vtp-qualite::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+  translate: -110% 0;
+  animation: vtp-reflet 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.6s both;
+  pointer-events: none;
+}
+.vtp-qualite:hover::after { animation: vtp-reflet-survol 0.9s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes vtp-reflet { to { translate: 110% 0; } }
+@keyframes vtp-reflet-survol { from { translate: -110% 0; } to { translate: 110% 0; } }
+/* Détails dépliés au survol (largeur bornée, une seule ligne). */
+.vtp-qualite-details {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.6);
+  font-variant-numeric: tabular-nums;
+  transition: max-width 0.5s var(--ressort), opacity 0.3s, margin 0.5s var(--ressort);
+}
+.vtp-qualite:hover .vtp-qualite-details { max-width: 9rem; opacity: 1; margin-inline-start: 6px; }
+.vtp-qualite[hidden] { display: none; }
+
+
+.vtp-commandes { display: flex; justify-content: space-between; align-items: center; margin: 10px -6px 0; transition: opacity 0.5s; }
+.vtp-commandes .vtp-bouton { width: 56px; height: 56px; color: rgb(255 255 255 / 0.95); }
+.vtp-commandes .vtp-bouton svg { width: 30px; height: 30px; }
+.vtp-commandes .vtp-lecture { width: 68px; height: 68px; }
+.vtp-commandes .vtp-lecture svg { width: 38px; height: 38px; }
+.vtp-commandes .vtp-petit { width: 40px; height: 40px; color: rgb(255 255 255 / 0.55); }
+.vtp-commandes .vtp-petit svg { width: 18px; height: 18px; }
+.vtp-commandes .vtp-petit.vtp-actif { color: #fff; }
+
+.vtp-controles { transition: opacity 0.6s ease 0.1s; }
+.vtp-calme .vtp-ensuite { opacity: 0; }
+.vtp-calme .vtp-controles { opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.vtp-calme .vtp-gauche { translate: 0 calc(var(--vtp-h-controles, 0px) / 2); }
+.vtp-pied { display: flex; align-items: center; gap: 6px; margin-top: 12px; transition: opacity 0.5s; }
+.vtp-pied .vtp-petit svg { width: 18px; height: 18px; }
+.vtp-volume { flex: 1; padding-block: 10px; margin-inline: 2px 10px; outline: none; }
+.vtp-volume:focus-visible .vtp-piste { box-shadow: 0 0 0 2px rgb(255 255 255 / 0.5); }
+
+.vtp-ensuite {
+  transition: opacity 0.5s ease;
+  min-height: 1.2em;
+  margin-top: 18px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.42);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Colonne droite : paroles ou file d'attente --- */
+/* Rognage élargi de 90 px : le halo des paroles déborde de la colonne sans être tranché. */
+.vtp-droite { position: relative; min-width: 0; overflow: clip; overflow-clip-margin: 90px; }
+.vtp-paroles, .vtp-file { position: absolute; inset: 0; transition: opacity 0.45s ease, translate 0.6s var(--ressort), visibility 0s linear 0.45s; }
+.vtp[data-panneau="file"] .vtp-paroles,
+.vtp:not([data-panneau="file"]) .vtp-file { opacity: 0; translate: 24px 0; visibility: hidden; pointer-events: none; }
+.vtp[data-panneau="file"] .vtp-file,
+.vtp:not([data-panneau="file"]) .vtp-paroles { transition-delay: 0s; }
+
+/* Paroles masquées (bouton ou titre sans paroles) : la colonne gauche se centre. */
+.vtp[data-panneau="aucun"],
+.vtp.vtp-sans-paroles:not([data-panneau="file"]) { grid-template-columns: 1fr; }
+.vtp[data-panneau="aucun"] .vtp-droite,
+.vtp.vtp-sans-paroles:not([data-panneau="file"]) .vtp-droite { display: none; }
+.vtp-paroles {
+  /* Boîte élargie (le masque s'arrête à la boîte), texte à la même place. */
+  inset: 0 -90px;
+  padding-inline: 90px;
+  mask-image: linear-gradient(transparent, #000 16%, #000 80%, transparent);
+}
+.vtp-chargement .vtp-paroles { opacity: 0; }
+.vtp-lignes { padding-block: 50vh; transition: opacity 0.16s ease; }
+/* Changement de titre : les anciennes paroles s'effacent en douceur avant les nouvelles. */
+.vtp-lignes.vtp-sortie { opacity: 0; transition: opacity 0.35s ease; }
+.vtp-lignes.vtp-saut { opacity: 0; }
+.vtp-ligne {
+  max-width: 100%;
+  padding: 0.3em 0.45em;
+  margin-inline-start: -0.45em;
+  border-radius: 12px;
+  font-family: var(--vtp-police);
+  font-size: clamp(2rem, 2.75vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  word-spacing: 0.04em;
+  color: #fff;
+  opacity: 0.62;
+  translate: 0 var(--y, 0);
+  transform-origin: left center;
+  position: relative;
+  isolation: isolate;
+  transition:
+    translate 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s cubic-bezier(0.61, 1, 0.88, 1),
+    background-color 0.25s ease;
+  cursor: pointer;
+}
+.vtp-sans-transition { transition: opacity 0.3s ease; }
+/* Éloignement rendu par l'opacité seule : animer un flou redessine le texte à chaque
+   image et saccade le défilement. */
+.vtp-ligne[data-d="2"] { opacity: 0.52; }
+.vtp-ligne[data-d="3"] { opacity: 0.44; }
+.vtp-ligne[data-d="4"] { opacity: 0.38; }
+.vtp-ligne.vtp-active { opacity: 1; filter: none; }
+/* Survol : bulle arrondie discrète derrière la ligne (un clic y amène la lecture). */
+.vtp-ligne:hover { filter: none; opacity: 0.8; background-color: rgb(255 255 255 / 0.07); }
+.vtp-ligne:active { background-color: rgb(255 255 255 / 0.11); }
+.vtp-ligne.vtp-active:hover { opacity: 1; }
+.vtp-manuel .vtp-ligne { filter: none; opacity: 0.6; }
+.vtp-manuel .vtp-ligne.vtp-active { opacity: 1; }
+
+/* Mots : dégradé « découpé » par mot, --g = avancée du chant (seule valeur écrite par image). */
+.vtp-mot {
+  position: relative;
+  display: inline-block;
+  /* Bordure du balayage de largeur fixe (0,9 em) : même douceur sur tous les mots. */
+  background: linear-gradient(90deg, #fff calc(var(--g, -1em) - 0.45em), rgb(255 255 255 / 0.62) calc(var(--g, -1em) + 0.45em));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Lueur : copie du mot sous le texte, glyphes transparents, deux halos (contour lumineux
+   et éclairage diffus). Dessinée une fois ; seule son opacité change, sur son calque. */
+.vtp-mot::after {
+  content: attr(data-t);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: transparent;
+  /* Bloom en trois couches : contour net, halo, éclairage diffus large. */
+  text-shadow:
+    0 0 3px rgb(255 255 255 / 0.9),
+    0 0 12px rgb(255 255 255 / 0.6),
+    0 0 34px rgb(255 255 255 / 0.42),
+    0 0 70px rgb(255 255 255 / 0.18);
+  opacity: 0;
+  transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+/* Calques préparés une ligne à l'avance : pas de pic de rendu au changement de ligne. */
+.vtp-active .vtp-mot::after, .vtp-active + .vtp-ligne .vtp-mot::after { will-change: opacity; }
+.vtp-mot.vtp-chante::after { opacity: 1; transition-duration: 0.3s; }
+.vtp-mot.vtp-dit::after { opacity: 0.7; transition-duration: 0.8s; }
+.vtp-passee .vtp-mot { --g: 200vw; }
+
+/* Pause instrumentale : trois points qui se remplissent pendant la pause. */
+.vtp-ligne.vtp-pause { display: flex; gap: 0.3em; padding-block: 0.55em; cursor: default; }
+.vtp-point {
+  width: 0.3em;
+  height: 0.3em;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.35;
+  transform: scale(0.8);
+}
+.vtp-active.vtp-remplit .vtp-point {
+  animation: vtp-point calc(var(--duree, 3s) / 3) var(--ressort) both;
+  animation-delay: calc(var(--retard, 0ms) + var(--duree, 3s) / 3 * var(--n));
+}
+.vtp-point:nth-child(1) { --n: 0; }
+.vtp-point:nth-child(2) { --n: 1; }
+.vtp-point:nth-child(3) { --n: 2; }
+.vtp-en-pause .vtp-active .vtp-point { animation-play-state: paused; }
+@keyframes vtp-point { to { opacity: 1; transform: scale(1.15); } }
+
+.vtp-arrivee .vtp-lignes { animation: vtp-monter 0.8s var(--ressort) both; }
+@keyframes vtp-monter { from { opacity: 0; transform: translateY(40px); } }
+
+.vtp-non-synchro .vtp-ligne { opacity: 0.85; filter: none; cursor: default; }
+.vtp-non-synchro .vtp-lignes { padding-block: 18vh; }
+
+/* File d'attente. */
+.vtp-file { display: flex; flex-direction: column; padding: 12vh 0 48px; }
+.vtp-file-titre { font-family: var(--vtp-police); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.012em; margin-bottom: 14px; }
+.vtp-file-liste {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(#000 85%, transparent);
+}
+.vtp-file-ligne {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 36rem;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.vtp-file-ligne:hover { background: rgb(255 255 255 / 0.08); }
+.vtp[data-panneau="file"] .vtp-file-ligne { animation: vtp-glisser 0.5s var(--ressort) both; animation-delay: calc(min(var(--k, 0), 10) * 35ms); }
+.vtp-file-ligne img { transition: scale 0.3s var(--ressort); }
+.vtp-file-ligne:hover img { scale: 1.06; }
+.vtp-file-ligne img { flex: none; width: 44px; height: 44px; border-radius: 6px; object-fit: cover; background: rgb(255 255 255 / 0.08); }
+.vtp-file-textes { display: flex; flex-direction: column; min-width: 0; }
+.vtp-file-nom, .vtp-file-artiste { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vtp-file-nom { font-size: 0.9375rem; font-weight: 600; }
+.vtp-file-artiste { font-size: 0.8125rem; color: rgb(255 255 255 / 0.55); }
+.vtp-file-vide { padding: 8px; color: rgb(255 255 255 / 0.5); }
+
+/* Ouverture. */
+.vtp-entree .vtp-fond { animation: vtp-fondu 0.6s ease both; }
+.vtp-entree .vtp-gauche { animation: vtp-monter 0.8s var(--ressort) 0.05s both; }
+.vtp-entree .vtp-droite { animation: vtp-fondu 0.9s ease 0.2s both; }
+@keyframes vtp-fondu { from { opacity: 0; } }
+
+/* Souris immobile : on n'affiche plus que l'essentiel. */
+.vtp-calme { cursor: none; }
+.vtp-calme .vtp-boutons-haut,
+.vtp-calme .vtp-coeur { opacity: 0; }
+
+/* Pastille Jam : la barre Spotify est masquée ici, elle passe en haut à droite. */
+.vtp .vt-jam-plein {
+  position: absolute;
+  top: 16px;
+  right: calc(var(--vtp-marge-d) + 20px);
+  z-index: 3;
+  margin: 0;
+  padding: 5px 12px 5px 5px;
+  gap: 8px;
+  font-size: 0.8125rem;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.12);
+}
+.vtp .vt-jam-plein .vt-jam-avatars > * {
+  width: 24px;
+  height: 24px;
+  margin-inline-start: -7px;
+  outline-color: rgb(0 0 0 / 0.35);
+}
+.vtp .vt-jam-plein .vt-jam-avatars > :first-child { margin-inline-start: 0; }
+
+/* ---- Scène : avec paroles (ou file) et Canvas, la vidéo occupe la gauche de l'écran,
+   fondue dans le fond dépoli ; titre et contrôles se posent en bas, sans carte. ---- */
+.vtp-scene, .vtp-scene-image {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 68%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-mask-image: linear-gradient(to left, transparent 3%, rgb(0 0 0 / 0.08) 12%, rgb(0 0 0 / 0.28) 22%, rgb(0 0 0 / 0.55) 32%, rgb(0 0 0 / 0.8) 41%, #000 50%), linear-gradient(transparent, rgb(0 0 0 / 0.35) 8%, #000 18%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, transparent 3%, rgb(0 0 0 / 0.08) 12%, rgb(0 0 0 / 0.28) 22%, rgb(0 0 0 / 0.55) 32%, rgb(0 0 0 / 0.8) 41%, #000 50%), linear-gradient(transparent, rgb(0 0 0 / 0.35) 8%, #000 18%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.vtp-avec-canvas .vtp-scene { opacity: 1; }
+/* Pochette HD à la place de la vidéo ; deux images en fondu enchaîné d'un titre à l'autre. */
+.vtp-scene-image.vtp-visible { opacity: 0.95; }
+.vtp-avec-canvas .vtp-scene-image.vtp-visible { opacity: 0; }
+.vtp.vtp .vtp-gauche { align-self: end; padding-bottom: clamp(24px, 5vh, 56px); }
+.vtp.vtp .vtp-cadre, .vtp.vtp .vtp-ensuite { display: none; }
+.vtp.vtp.vtp-calme .vtp-gauche { translate: 0 var(--vtp-h-controles, 0px); }
+/* Disposition scène : paroles décalées à droite de la vidéo, lecteur ancré en bas à gauche
+   sur une seule rangée (commandes puis volume). */
+.vtp.vtp {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 46rem);
+  justify-content: stretch;
+  padding-inline: clamp(36px, 3.5vw, 72px) clamp(56px, 6vw, 120px);
+}
+.vtp.vtp .vtp-gauche { width: min(36rem, 40vw); justify-self: start; }
+.vtp.vtp .vtp-titre { font-size: clamp(1.6rem, 2vw, 2.2rem); }
+.vtp.vtp .vtp-controles-interieur { display: flex; align-items: center; gap: clamp(16px, 2vw, 32px); }
+.vtp.vtp .vtp-commandes { flex: none; gap: 6px; margin: 8px 0 0 -10px; }
+.vtp.vtp .vtp-pied { flex: 1; min-width: 0; margin-top: 8px; }
+/* Lisibilité du lecteur sur la vidéo : voile bas très progressif. */
+.vtp-fond::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* Voile localisé sous le lecteur (coin bas gauche) : lisible même sur une pochette claire. */
+  background:
+    radial-gradient(ellipse 55% 60% at 0% 100%, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.32) 45%, transparent 75%),
+    linear-gradient(to top, rgb(0 0 0 / 0.35), transparent 35%);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.vtp.vtp .vtp-fond::before { opacity: 1; }
+/* Sans paroles : la vidéo s'étend à tout l'écran, le lecteur reste en bas à gauche. */
+/* Rehaussement net (contraste, couleurs), appliqué par le GPU. */
+.vtp-scene, .vtp-scene-image { filter: contrast(1.08) saturate(1.14) brightness(1.03); }
+.vtp-scene, .vtp-scene-image { transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+:is(.vtp[data-panneau="aucun"], .vtp.vtp-sans-paroles:not([data-panneau="file"])) :is(.vtp-scene, .vtp-scene-image) {
+  width: 100%;
+  -webkit-mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.3) 9%, #000 18%);
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.3) 9%, #000 18%);
+}
+:is(.vtp[data-panneau="aucun"], .vtp.vtp-sans-paroles:not([data-panneau="file"])) .vtp-titre { font-size: clamp(2rem, 2.8vw, 3rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  .main-trackList-trackListRow,
+  .vtp-ligne,
+  .vtp-pochette { transition: none; }
+  .vtp-tache,
+  .vtp-entree *,
+  .vtp-arrivee * { animation: none; }
+}

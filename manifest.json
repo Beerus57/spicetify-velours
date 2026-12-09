@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Velours",
+    "description": "Calm dark theme with album art accents and a full-screen Now Playing view: synced lyrics with a smooth karaoke sweep, the artist's Canvas video, live EQ.",
+    "preview": "images/preview.png",
+    "readme": "README.md",
+    "usercss": "Velours/user.css",
+    "schemes": "Velours/color.ini",
+    "include": ["https://raw.githubusercontent.com/Beerus57/spicetify-velours/main/Velours/theme.js"],
+    "authors": [{ "name": "Beerus57", "url": "https://github.com/Beerus57" }],
+    "tags": ["dark", "lyrics", "fullscreen", "canvas"]
+  }
+]
