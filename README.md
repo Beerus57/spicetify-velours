@@ -9,7 +9,7 @@
 ![Spotify 1.3.x](https://img.shields.io/badge/Spotify-1.3.x-1db954)
 ![Spicetify 2.x](https://img.shields.io/badge/Spicetify-2.x-orange)
 
-![Velours: Now Playing view with synced lyrics](images/demo.gif)
+![Velours: Now Playing view with synced lyrics](images/demo-espresso.gif)
 
 </div>
 
@@ -25,7 +25,7 @@
 
 | With lyrics | Without lyrics |
 | --- | --- |
-| ![Lyrics view](images/lyrics.png) | ![Cover art view](images/no-lyrics.png) |
+| ![Lyrics view](images/lyrics-espresso.png) | ![Cover art view](images/no-lyrics.png) |
 
 ## Keyboard shortcuts
 

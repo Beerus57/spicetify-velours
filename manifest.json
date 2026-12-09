@@ -2,7 +2,7 @@
   {
     "name": "Velours",
     "description": "Calm dark theme with album art accents and a full-screen Now Playing view: synced lyrics with a smooth karaoke sweep, the artist's Canvas video, live EQ.",
-    "preview": "images/preview.png",
+    "preview": "images/preview-espresso.png",
     "readme": "README.md",
     "usercss": "Velours/user.css",
     "schemes": "Velours/color.ini",
