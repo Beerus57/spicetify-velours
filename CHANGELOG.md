@@ -2,6 +2,12 @@
 
 All notable changes to Velours are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.0.2] - 2026-12-12
+
+### Fixed
+
+- The Jam badge can be clicked again: it opens Spotify's Jam panel (copy the invite link, manage or end the Jam), in the player bar and in the Now Playing view.
+
 ## [1.0.1] - 2026-12-09
 
 ### Fixed
@@ -21,5 +27,6 @@ First public release.
 - Keyboard shortcuts: `F`, `L`, `Q`, `V`, `Space`, `Esc`.
 - Interface in US English, or French when Spotify is set to French.
 
+[1.0.2]: https://github.com/Beerus57/spicetify-velours/releases/tag/v1.0.2
 [1.0.1]: https://github.com/Beerus57/spicetify-velours/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Beerus57/spicetify-velours/releases/tag/v1.0.0

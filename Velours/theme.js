@@ -70,6 +70,7 @@
         muet: 'Mute', son: 'Unmute', volume: 'Volume', paroles: 'Lyrics (L)', file: 'Queue (Q)',
         aSuivre: 'Next up', fileVide: 'Your queue is empty.', ensuite: 'Up next',
         ecoutes: n => n + ' plays', bits: n => n + '-bit', vous: 'you',
+        gererJam: 'Click to manage the Jam (invite link, end…)',
       },
       'fr-FR': {
         vue: 'En cours de lecture', fermer: 'Fermer (Échap)', ecran: 'Plein écran (F)', ecranQuitter: 'Quitter le plein écran (F)',
@@ -79,6 +80,7 @@
         muet: 'Couper le son', son: 'Rétablir le son', volume: 'Volume', paroles: 'Paroles (L)', file: "File d'attente (Q)",
         aSuivre: 'À suivre', fileVide: 'Rien à suivre pour le moment.', ensuite: 'Ensuite',
         ecoutes: n => n + ' d’écoutes', bits: n => n + ' bits', vous: 'vous',
+        gererJam: 'Cliquer pour gérer le Jam (lien d’invitation, arrêter…)',
       },
     };
     const T = TEXTES[LANGUE];
@@ -1083,11 +1085,38 @@
 
     // ---------- Jam ----------
     const jam = S.Platform.SocialConnectAPI;
+    // La pastille est un bouton : elle ouvre le panneau Jam / appareils de Spotify
+    // (copier le lien, inviter, gérer ou arrêter le Jam).
     function creerPastille(classe) {
-      const p = el('div', classe);
+      const p = el('button', classe);
+      p.type = 'button';
       el('span', 'vt-jam-avatars', p);
       el('span', '', p);
+      p.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        ouvrirJam();
+      });
       return p;
+    }
+    function ouvrirJam() {
+      // Le panneau s'ouvre dans l'interface de Spotify, cachée sous notre vue.
+      if (ouvert) fermer();
+      // 1. Le bouton « Se connecter à un appareil » de Spotify, s'il est là.
+      const natif = document.querySelector([
+        '[data-testid="device-picker-icon-button"]',
+        '.main-connectBar-connectBar',
+        '.Root__now-playing-bar button[aria-label*="device" i]',
+        '.Root__now-playing-bar button[aria-label*="appareil" i]',
+        '.Root__now-playing-bar button[aria-label*="Jam" i]',
+      ].join(', '));
+      if (natif) { natif.click(); return; }
+      // 2. Sinon, l'API des panneaux de Spotify.
+      try {
+        const ids = S._reservedPanelIds || {};
+        const id = ids.Devices ?? ids.ConnectDevices ?? Object.entries(ids).find(([k]) => /device|connect/i.test(k))?.[1];
+        if (id != null) S.Platform?.PanelAPI?.openPanel?.(id);
+      } catch {}
     }
     // [pastille, où la poser]
     const pastilles = [
@@ -1121,7 +1150,9 @@
       }));
       libelle.textContent = `Jam · ${membres.length}`;
       // Noms venant d'autres comptes : textContent / title uniquement, jamais innerHTML.
-      pastille.title = membres.map(p => p.displayName + (p.isCurrentUser ? ` (${T.vous})` : '')).join('\n');
+      const noms = membres.map(p => p.displayName + (p.isCurrentUser ? ` (${T.vous})` : ''));
+      pastille.title = [...noms, '', T.gererJam].join('\n');
+      pastille.setAttribute('aria-label', `Jam · ${membres.length}. ${T.gererJam}`);
     }
     const evenements = jam.getEvents?.()?._emitter;
     for (const nom of ['update', 'session_ended', 'joined', 'left']) {
